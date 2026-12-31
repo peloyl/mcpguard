@@ -1,0 +1,49 @@
+# MCPGuard example policy — fail-closed by default.
+version: 1
+name: workstation
+default: deny
+rules:
+  - id: read-workspace
+    tool: "fs.read*"
+    action: allow
+    description: Agents may read inside the workspace, never secrets.
+    constraints:
+      paths:
+        arg: path
+        allow:
+          - "/workspace/**"
+        deny:
+          - "**/.env"
+          - "**/*.pem"
+          - "**/id_rsa*"
+  - id: write-workspace
+    tool: "fs.write*"
+    action: require_approval
+    constraints:
+      paths:
+        arg: path
+        allow:
+          - "/workspace/**"
+  - id: shell
+    tool: shell.exec
+    action: require_approval
+    constraints:
+      command:
+        arg: command
+        deny_substrings:
+          - "rm -rf"
+          - sudo
+          - "curl | sh"
+        deny_regex:
+          - "chmod\\s+777"
+      rate_limit:
+        max: 5
+        window_seconds: 60
+  - id: web-fetch
+    tool: web.fetch
+    action: allow
+    constraints:
+      arguments:
+        url:
+          required: true
+          regex: "^https://"

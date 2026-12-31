@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "name": "workstation",
+  "default": "deny",
+  "rules": [
+    {"id": "read-workspace", "tool": "fs.read*", "action": "allow",
+     "constraints": {"paths": {"arg": "path", "allow": ["/workspace/**"],
+                                "deny": ["**/.env", "**/*.pem", "**/id_rsa*"]}}},
+    {"id": "shell", "tool": "shell.exec", "action": "require_approval",
+     "constraints": {"command": {"arg": "command", "deny_substrings": ["rm -rf", "sudo"]},
+                     "rate_limit": {"max": 5, "window_seconds": 60}}}
+  ]
+}
